@@ -1,0 +1,9 @@
+{
+  "name": "citedby-netlify",
+  "version": "1.0.0",
+  "description": "CitedBy — AI Citation Tracker (Netlify)",
+  "private": true,
+  "engines": {
+    "node": "18.x"
+  }
+}

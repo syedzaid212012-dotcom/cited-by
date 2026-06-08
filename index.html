@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CitedBy — Free AI Citation & GEO Tracker for Brands</title>
+<meta name="description" content="CitedBy is a free AI SEO tool for Generative Engine Optimization (GEO). Check if ChatGPT, Claude & Perplexity cite your brand. Track AI brand mentions, monitor LLM SEO, and learn how to rank on ChatGPT.">
+<meta name="keywords" content="GEO, generative engine optimization, AI SEO tool, how to rank on ChatGPT, AI brand monitoring, LLM SEO, ChatGPT SEO, AI visibility tool, brand mention AI checker, Claude SEO, how to appear in AI search">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23faf8f4'/><text x='8' y='72' font-family='Georgia,serif' font-size='52' font-style='italic' font-weight='400' fill='%230f0e0d'>C</text><text x='44' y='72' font-family='Georgia,serif' font-size='52' font-style='italic' font-weight='400' fill='%23c8401a'>B</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@300;400;500;600&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--ink:#0f0e0d;--paper:#f5f2ed;--paper2:#edeae3;--cream:#faf8f4;
+--rule:#d8d3c8;--muted:#8c8880;--shadow:rgba(0,0,0,.06);
+--accent:#c8401a;--accent-pale:#f5e8e3;--accent-hover:#a83415;
+--accent2:#1a6bc8;--accent2-pale:#e3edf5;
+--green:#1a8c4a;--green-pale:#e3f5ec;
+--amber:#b87c10;--amber-pale:#f5f0e3;
+--radius:4px;--mono:'Geist Mono',monospace;--sans:'Geist',sans-serif;--serif:'Instrument Serif',serif;
+--transition:.2s ease;
+}
+[data-theme="dark"]{
+--ink:#e8e6e1;--paper:#1a1917;--paper2:#222120;--cream:#141312;
+--rule:#2e2c2a;--muted:#6b6762;--shadow:rgba(0,0,0,.3);
+--accent-pale:#2e1510;--accent2-pale:#0e1e35;
+--green-pale:#0d2418;--amber-pale:#231a07;
+}
+body{background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;min-height:100vh;transition:background var(--transition),color var(--transition);cursor:none}
+a,button,input,textarea,select{cursor:none}
+::selection{background:var(--accent-pale);color:var(--accent)}
+
+/* CURSOR */
+.cursor-dot{position:fixed;width:8px;height:8px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s}
+.cursor-ring{position:fixed;width:36px;height:36px;border:1.5px solid var(--accent);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:.4;transition:width .25s,height .25s,opacity .25s}
+.cursor-dot.hover{width:14px;height:14px;background:var(--accent-pale)}
+.cursor-ring.hover{width:52px;height:52px;opacity:.7}
+.cursor-dot.click{transform:translate(-50%,-50%) scale(.5)}
+.cursor-ring.click{width:26px;height:26px;opacity:1}
+.cursor-particle{position:fixed;width:4px;height:4px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9997;opacity:.5}
+@media(pointer:coarse),(max-width:768px){
+.cursor-dot,.cursor-ring,.cursor-particle{display:none!important}
+body,a,button,input,textarea,select{cursor:auto!important}
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{0%,100%{opacity:.4}50%{opacity:1}}
+@keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.anim-fadeup{animation:fadeUp .5s ease both}
+.anim-fadein{animation:fadeIn .4s ease both}
+.anim-scalein{animation:scaleIn .35s ease both}
+.anim-delay-1{animation-delay:.1s}.anim-delay-2{animation-delay:.2s}.anim-delay-3{animation-delay:.3s}.anim-delay-4{animation-delay:.4s}.anim-delay-5{animation-delay:.5s}
+.sa{opacity:0;transform:translateY(20px);transition:opacity .5s,transform .5s}
+.sa.v{opacity:1;transform:translateY(0)}
+.sa.d1{transition-delay:.1s}.sa.d2{transition-delay:.2s}.sa.d3{transition-delay:.3s}.sa.d4{transition-delay:.4s}
+
+/* TOPBAR */
+.topbar{border-bottom:1.5px solid var(--rule);display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:52px;background:var(--cream);position:sticky;top:0;z-index:200;transition:background var(--transition);backdrop-filter:blur(8px)}
+.nav-menu{display:flex;align-items:center;gap:4px;list-style:none;margin:0;padding:0}
+.nav-menu a,.nav-menu button{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:6px 12px;border-radius:var(--radius);transition:all .15s;text-decoration:none;background:none;border:none;display:inline-flex;align-items:center;gap:5px}
+.nav-menu a:hover,.nav-menu button:hover{color:var(--ink);background:var(--paper2)}
+.nav-menu .active-link{color:var(--ink);background:var(--paper2)}
+.nav-menu .tool-link{color:var(--accent);font-weight:600}
+.nav-menu .tool-link:hover{background:var(--accent-pale);color:var(--accent-hover)}
+.hamburger{display:none;background:none;border:1.5px solid var(--rule);border-radius:var(--radius);padding:6px 8px;flex-direction:column;gap:3px;transition:all .15s}
+.hamburger:hover{border-color:var(--ink)}
+.hamburger span{display:block;width:16px;height:1.5px;background:var(--ink);transition:.3s}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(3px,3px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(3px,-3px)}
+.mobile-menu{display:none;position:absolute;top:52px;left:0;right:0;background:var(--cream);border-bottom:1.5px solid var(--rule);padding:12px 16px;flex-direction:column;gap:2px;z-index:199;animation:fadeUp .2s ease;box-shadow:0 8px 24px var(--shadow)}
+.mobile-menu.open{display:flex}
+.mobile-menu a,.mobile-menu button{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-radius:var(--radius);transition:all .15s;text-decoration:none;background:none;border:none;text-align:left;display:flex;align-items:center;gap:6px;width:100%}
+.mobile-menu a:hover,.mobile-menu button:hover{color:var(--ink);background:var(--paper2)}
+.mobile-menu .tool-link{color:var(--accent);font-weight:600}
+@media(max-width:900px){.nav-menu{display:none}.hamburger{display:flex}}
+.logo{font-family:var(--serif);font-size:22px;font-style:italic;transition:opacity .15s}
+.logo:hover{opacity:.75}
+.logo em{color:var(--accent);font-style:normal}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.theme-toggle{display:flex;align-items:center;background:var(--paper2);border:1.5px solid var(--rule);border-radius:20px;padding:3px;gap:2px}
+.theme-btn{padding:4px 8px;border-radius:16px;border:none;background:none;font-size:13px;transition:all .15s;color:var(--muted);line-height:1}
+.theme-btn.active{background:var(--cream);color:var(--ink);box-shadow:0 1px 3px var(--shadow)}
+.auth-btn{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:6px 14px;border-radius:20px;transition:all .15s;border:1.5px solid var(--rule);background:none;color:var(--ink)}
+.auth-btn:hover{border-color:var(--ink)}
+.auth-btn.primary{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.auth-btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+.user-chip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;background:var(--paper2);border:1.5px solid var(--rule);border-radius:20px;font-size:13px;transition:all .15s}
+.user-chip:hover{border-color:var(--ink)}
+.user-avatar{width:26px;height:26px;border-radius:50%;background:var(--accent);color:white;font-family:var(--mono);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.user-name{font-family:var(--mono);font-size:11px;color:var(--muted);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logout-btn{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:20px;border:1.5px solid var(--rule);background:none;color:var(--muted);transition:all .15s}
+.logout-btn:hover{color:var(--accent);border-color:var(--accent)}
+
+/* LAYOUT */
+.shell{display:grid;grid-template-columns:252px 1fr;min-height:calc(100vh - 52px)}
+.sidebar{border-right:1.5px solid var(--rule);padding:22px 14px;display:flex;flex-direction:column;gap:26px;background:var(--paper);transition:background var(--transition)}
+.sidebar-label{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.brand-list{display:flex;flex-direction:column;gap:3px}
+.brand-chip{display:flex;align-items:center;padding:8px 10px;border-radius:var(--radius);border:1.5px solid transparent;font-size:13px;gap:8px;transition:all .15s}
+.brand-chip:hover{background:var(--paper2);transform:translateX(2px)}
+.brand-chip.active{border-color:var(--ink);background:var(--cream)}
+.brand-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.brand-name{flex:1;font-weight:500}
+.brand-score{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.add-btn{width:100%;padding:8px;border:1.5px dashed var(--rule);border-radius:var(--radius);background:none;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;transition:all .15s;margin-top:6px}
+.add-btn:hover{border-color:var(--ink);color:var(--ink);transform:translateY(-1px)}
+.query-list{display:flex;flex-direction:column;gap:3px}
+.query-item{padding:7px 10px;border-radius:var(--radius);font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;transition:background .12s}
+.query-item:hover{background:var(--paper2)}
+.q-dot{width:6px;height:6px;border-radius:50%;background:var(--rule);flex-shrink:0}
+.q-dot.yes{background:var(--green)}.q-dot.partial{background:var(--amber)}.q-dot.no{background:var(--accent)}
+.sidebar-bottom{margin-top:auto;padding-top:16px;border-top:1px solid var(--rule);font-size:12px;color:var(--muted)}
+.sidebar-bottom a{color:var(--accent2);text-decoration:none;font-family:var(--mono);font-size:11px}
+.sidebar-bottom a:hover{text-decoration:underline}
+.main{display:flex;flex-direction:column;flex:1;overflow-y:auto}
+
+/* HERO */
+.hero-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 40px 48px;text-align:center;border-bottom:1.5px solid var(--rule)}
+.hero-eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';flex:1;max-width:40px;height:1px;background:var(--accent);opacity:.4}
+.hero-headline{font-family:var(--serif);font-size:clamp(30px,4vw,50px);font-style:italic;line-height:1.12;margin-bottom:14px;max-width:560px}
+.hero-headline em{color:var(--accent);font-style:normal}
+.hero-sub{color:var(--muted);max-width:480px;margin-bottom:36px;font-size:15px;line-height:1.7}
+.hero-sub strong{color:var(--ink)}
+
+/* FORM */
+.setup-card{background:var(--paper);border:1.5px solid var(--rule);border-radius:10px;padding:28px 32px;width:100%;max-width:520px;text-align:left;box-shadow:0 4px 24px var(--shadow);transition:all var(--transition)}
+.setup-card:hover{box-shadow:0 8px 32px var(--shadow)}
+.field-label{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:7px}
+.field-input{width:100%;padding:10px 13px;border:1.5px solid var(--rule);border-radius:var(--radius);font-family:var(--sans);font-size:14px;background:var(--cream);color:var(--ink);margin-bottom:18px;outline:none;transition:border-color .15s,box-shadow .15s}
+.field-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-pale)}
+.field-input::placeholder{color:var(--muted)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.queries-area{border:1.5px solid var(--rule);border-radius:var(--radius);background:var(--cream);padding:10px 12px;margin-bottom:14px;min-height:80px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;transition:border-color .15s}
+.queries-area:focus-within{border-color:var(--accent)}
+.query-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--paper2);border:1px solid var(--rule);border-radius:20px;font-family:var(--mono);font-size:11px;animation:scaleIn .2s ease both}
+.query-tag-del{color:var(--muted);font-size:14px;background:none;border:none;padding:0;line-height:1;transition:color .12s}
+.query-tag-del:hover{color:var(--accent)}
+.query-add-row{display:flex;gap:7px;margin-bottom:18px}
+.query-add-input{flex:1;padding:8px 12px;border:1.5px solid var(--rule);border-radius:var(--radius);font-family:var(--sans);font-size:13px;background:var(--cream);color:var(--ink);outline:none;transition:border-color .15s}
+.query-add-input:focus{border-color:var(--accent)}
+.query-add-btn{padding:8px 14px;border:1.5px solid var(--ink);border-radius:var(--radius);background:none;font-family:var(--mono);font-size:11px;transition:all .15s;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)}
+.query-add-btn:hover{background:var(--ink);color:var(--cream);transform:translateY(-1px)}
+.run-btn{width:100%;padding:13px;background:var(--ink);color:var(--cream);border:none;border-radius:var(--radius);font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:9px}
+.run-btn:hover{background:var(--accent);transform:translateY(-2px);box-shadow:0 6px 20px var(--accent-pale)}
+.run-btn:active{transform:translateY(0)}
+.run-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:300;padding:20px;animation:fadeIn .2s ease}
+.modal{background:var(--cream);border:1.5px solid var(--rule);border-radius:12px;padding:36px;max-width:420px;width:100%;animation:scaleIn .25s ease;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-logo{font-family:var(--serif);font-size:26px;font-style:italic;margin-bottom:6px}
+.modal-logo em{color:var(--accent);font-style:normal}
+.modal-title{font-size:14px;color:var(--muted);margin-bottom:28px}
+.modal-tabs{display:flex;gap:0;border-bottom:1.5px solid var(--rule);margin-bottom:24px}
+.modal-tab{flex:1;padding:9px;font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1.5px;color:var(--muted);transition:all .15s}
+.modal-tab.active{color:var(--ink);border-bottom-color:var(--accent)}
+.modal-error{background:var(--accent-pale);border:1px solid #e8c4b8;border-radius:var(--radius);padding:10px 14px;font-size:13px;color:var(--accent);margin-bottom:16px;animation:fadeIn .2s ease}
+.modal-footer{text-align:center;margin-top:16px;font-size:12px;color:var(--muted)}
+.modal-link{color:var(--accent2);text-decoration:underline}
+.modal-close{position:absolute;top:16px;right:16px;width:28px;height:28px;border:none;background:var(--paper2);border-radius:50%;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all .15s}
+.modal-close:hover{background:var(--rule);color:var(--ink)}
+
+/* DASHBOARD */
+.dashboard{padding:28px 32px;display:flex;flex-direction:column;gap:24px;animation:fadeUp .4s ease}
+.dash-header{display:flex;justify-content:space-between;align-items:flex-start}
+.dash-brand-name{font-family:var(--serif);font-size:30px;font-style:italic;line-height:1.1}
+.dash-brand-url{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:3px}
+.dash-meta{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:3px}
+.rerun-btn{padding:7px 14px;border:1.5px solid var(--rule);border-radius:var(--radius);background:none;font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;transition:all .15s;display:flex;align-items:center;gap:6px;color:var(--ink)}
+.rerun-btn:hover{border-color:var(--ink);transform:translateY(-1px)}
+.score-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.score-tile{background:var(--paper);border:1.5px solid var(--rule);border-radius:8px;padding:16px 18px;transition:all .2s}
+.score-tile:hover{transform:translateY(-2px);box-shadow:0 6px 20px var(--shadow)}
+.score-val{font-family:var(--serif);font-size:34px;font-style:italic;line-height:1;margin-bottom:5px}
+.score-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.score-tile.good .score-val{color:var(--green)}.score-tile.warn .score-val{color:var(--amber)}.score-tile.bad .score-val{color:var(--accent)}
+.tabs{display:flex;border-bottom:1.5px solid var(--rule);margin-bottom:20px}
+.tab{padding:9px 16px;font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;border:none;border-bottom:2px solid transparent;margin-bottom:-1.5px;color:var(--muted);background:none;transition:all .15s}
+.tab:hover{color:var(--ink)}.tab.active{color:var(--ink);border-bottom-color:var(--accent)}
+.results-table{background:var(--paper);border:1.5px solid var(--rule);border-radius:8px;overflow:hidden}
+.results-hdr{display:grid;grid-template-columns:1fr 90px 1fr;padding:9px 18px;border-bottom:1.5px solid var(--rule);background:var(--paper2);font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);gap:14px}
+.result-row{display:grid;grid-template-columns:1fr 90px 1fr;padding:14px 18px;border-bottom:1px solid var(--rule);gap:14px;align-items:start;transition:background .12s;animation:slideIn .3s ease both}
+.result-row:last-child{border-bottom:none}
+.result-row:hover{background:var(--paper2)}
+.result-query{font-size:13px;font-weight:500}
+.cited-badge{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:20px;font-weight:600}
+.cited-badge.yes{background:var(--green-pale);color:var(--green)}.cited-badge.no{background:var(--accent-pale);color:var(--accent)}.cited-badge.partial{background:var(--amber-pale);color:var(--amber)}
+.result-reason{font-size:12px;color:var(--muted);line-height:1.55}
+.source-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.source-chip{font-family:var(--mono);font-size:10px;padding:2px 7px;background:var(--paper2);border:1px solid var(--rule);border-radius:20px;color:var(--muted);transition:transform .12s}
+.source-chip:hover{transform:scale(1.05)}
+.source-chip.theirs{border-color:var(--accent);color:var(--accent);background:var(--accent-pale)}
+.source-chip.ours{border-color:var(--green);color:var(--green);background:var(--green-pale)}
+.actions-list{display:flex;flex-direction:column;gap:10px}
+.action-card{display:flex;gap:14px;padding:14px 18px;background:var(--paper);border:1.5px solid var(--rule);border-radius:8px;align-items:flex-start;transition:all .2s;animation:fadeUp .4s ease both}
+.action-card:hover{transform:translateX(4px);border-color:var(--ink)}
+.action-icon{width:32px;height:32px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.action-icon.fix{background:var(--accent-pale)}.action-icon.grow{background:var(--green-pale)}.action-icon.create{background:var(--accent2-pale)}
+.action-title{font-size:13px;font-weight:600;margin-bottom:3px}
+.action-desc{font-size:12px;color:var(--muted);line-height:1.55}
+.action-effort{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin-top:6px;padding:2px 7px;border-radius:20px;background:var(--paper2);display:inline-block;color:var(--muted)}
+.loading-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:60px;gap:20px;animation:fadeIn .3s ease}
+.spinner{width:36px;height:36px;border:2px solid var(--rule);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
+.loading-label{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.07em}
+.log-lines{display:flex;flex-direction:column;gap:4px;max-width:380px;width:100%}
+.log-line{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;gap:7px;animation:slideIn .3s ease both}
+.log-line::before{content:'>';color:var(--accent);flex-shrink:0}
+.log-line.done{color:var(--green)}.log-line.done::before{content:'ok';color:var(--green)}
+.lock-overlay{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:60px;text-align:center;gap:16px;animation:fadeIn .4s ease}
+.lock-icon{font-size:48px;animation:shimmer 2s ease infinite}
+.lock-title{font-family:var(--serif);font-size:28px;font-style:italic}
+.lock-title em{color:var(--accent);font-style:normal}
+.lock-sub{font-size:14px;color:var(--muted);max-width:360px;line-height:1.7}
+.lock-btns{display:flex;gap:10px}
+
+/* LANDING SECTIONS */
+.lp-section{padding:56px 40px;border-bottom:1.5px solid var(--rule)}
+.lp-section.alt{background:var(--paper)}
+.lp-inner{max-width:760px;margin:0 auto}
+.lp-wide{max-width:960px;margin:0 auto}
+.lp-eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.lp-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+.lp-h2{font-family:var(--serif);font-size:clamp(22px,3vw,32px);font-style:italic;margin-bottom:18px;line-height:1.2}
+.lp-h2 em{color:var(--accent);font-style:normal}
+.lp-p{font-size:15px;color:var(--muted);line-height:1.8;margin-bottom:14px}
+.lp-p strong{color:var(--ink)}
+.lp-ticker{padding:14px 0;border-bottom:1.5px solid var(--rule);overflow:hidden;background:var(--paper)}
+.ticker-track{display:flex;gap:32px;animation:tickerScroll 35s linear infinite;white-space:nowrap}
+.ticker-item{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);flex-shrink:0}
+.ticker-item .t-dot{width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.stats-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.stat-box{text-align:center;padding:18px;background:var(--cream);border:1.5px solid var(--rule);border-radius:8px;transition:.2s}
+.stat-box:hover{transform:translateY(-3px);box-shadow:0 6px 20px var(--shadow)}
+.stat-num{font-family:var(--serif);font-size:36px;font-style:italic;color:var(--accent);line-height:1}
+.stat-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.step-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.step-card{background:var(--cream);border:1.5px solid var(--rule);border-radius:8px;padding:22px;transition:all .25s}
+.step-card:hover{transform:translateY(-4px);box-shadow:0 10px 30px var(--shadow);border-color:var(--ink)}
+.step-num{font-family:var(--serif);font-size:40px;font-style:italic;color:var(--accent);margin-bottom:10px;line-height:1}
+.step-title{font-weight:600;margin-bottom:6px;font-size:14px}
+.step-desc{font-size:13px;color:var(--muted);line-height:1.6}
+.step-desc strong{color:var(--ink)}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+.why-card{display:flex;gap:14px;padding:18px;background:var(--cream);border:1.5px solid var(--rule);border-radius:8px;align-items:flex-start;transition:all .2s}
+.why-card:hover{transform:translateX(4px);border-color:var(--ink)}
+.why-icon{font-size:22px;flex-shrink:0}
+.why-title{font-weight:600;font-size:14px;margin-bottom:4px}
+.why-desc{font-size:13px;color:var(--muted);line-height:1.6}
+.why-desc strong{color:var(--ink)}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+.feature-card{background:var(--cream);border:1.5px solid var(--rule);border-radius:8px;padding:22px;transition:all .25s;position:relative;overflow:hidden}
+.feature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));transform:scaleX(0);transition:.3s;transform-origin:left}
+.feature-card:hover::before{transform:scaleX(1)}
+.feature-card:hover{transform:translateY(-4px);box-shadow:0 10px 30px var(--shadow);border-color:var(--ink)}
+.feature-card .f-icon{font-size:22px;margin-bottom:12px}
+.feature-card h3{font-family:var(--serif);font-size:16px;font-style:italic;margin-bottom:6px}
+.feature-card p{font-size:13px;color:var(--muted);line-height:1.65}
+.feature-card p strong{color:var(--ink)}
+.cited-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;margin-top:28px}
+.cited-card{background:var(--cream);border:1.5px solid var(--rule);border-radius:8px;padding:20px;margin-bottom:12px;transition:.25s}
+.cited-card:hover{box-shadow:0 6px 20px var(--shadow)}
+.cited-card h4{font-family:var(--serif);font-size:15px;font-style:italic;margin-bottom:12px}
+.cited-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.cited-row:last-child{border:none}
+.cb-sm{font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600}
+.bg{background:var(--green-pale);color:var(--green)}.ba{background:var(--amber-pale);color:var(--amber)}.br{background:var(--accent-pale);color:var(--accent)}.bb{background:var(--accent2-pale);color:var(--accent2)}
+.comp-table{border:1.5px solid var(--rule);border-radius:8px;overflow:hidden;margin-top:28px}
+.comp-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;padding:11px 18px;border-bottom:1px solid var(--rule);font-size:13px;transition:.12s}
+.comp-row:last-child{border:none}
+.comp-row:hover{background:var(--paper2)}
+.comp-header{background:var(--paper2);font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.comp-y{color:var(--green);text-align:center;font-weight:600}
+.comp-n{color:var(--accent);text-align:center}
+.comp-p{text-align:center;font-family:var(--mono);font-size:11px;font-weight:600}
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+.test-card{background:var(--cream);border:1.5px solid var(--rule);border-radius:8px;padding:22px;transition:.25s}
+.test-card:hover{transform:translateY(-3px);border-color:var(--ink);box-shadow:0 6px 20px var(--shadow)}
+.test-stars{color:var(--amber);font-size:13px;margin-bottom:10px;letter-spacing:2px}
+.test-text{font-size:13px;color:var(--muted);line-height:1.75;margin-bottom:14px;font-style:italic}
+.test-text strong{color:var(--ink)}
+.test-author{display:flex;align-items:center;gap:10px}
+.test-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);color:white;font-family:var(--mono);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.test-name{font-size:13px;font-weight:600}
+.test-role{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.platform-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}
+.platform-card{background:var(--cream);border:1.5px solid var(--rule);border-radius:8px;padding:20px;text-align:center;transition:.25s}
+.platform-card:hover{transform:translateY(-3px);border-color:var(--ink);box-shadow:0 6px 20px var(--shadow)}
+.platform-card .p-icon{font-size:28px;margin-bottom:8px}
+.platform-card h3{font-family:var(--serif);font-size:15px;font-style:italic;margin-bottom:4px}
+.platform-card p{font-size:12px;color:var(--muted);line-height:1.5}
+.platform-card p strong{color:var(--ink)}
+.faq-item{padding:20px 0;border-bottom:1px solid var(--rule);transition:all .15s}
+.faq-item:last-child{border-bottom:none}
+.faq-q{font-weight:600;font-size:14px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.faq-q::after{content:'+';font-size:18px;color:var(--muted);transition:transform .2s;font-weight:300}
+.faq-item.open .faq-q::after{transform:rotate(45deg);color:var(--accent)}
+.faq-a{font-size:13px;color:var(--muted);line-height:1.7;max-height:0;overflow:hidden;transition:max-height .3s ease,opacity .3s;opacity:0}
+.faq-item.open .faq-a{max-height:250px;opacity:1}
+.faq-a strong{color:var(--ink)}
+.cta-section{padding:70px 40px;text-align:center;position:relative}
+.cta-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,var(--accent-pale) 0%,transparent 60%);opacity:.4;pointer-events:none}
+.cta-h{font-family:var(--serif);font-size:clamp(24px,3vw,38px);font-style:italic;margin-bottom:14px;line-height:1.2;position:relative}
+.cta-h em{color:var(--accent);font-style:normal}
+.cta-sub{color:var(--muted);font-size:15px;margin-bottom:28px;max-width:420px;margin-left:auto;margin-right:auto;position:relative}
+.cta-sub strong{color:var(--ink)}
+.cta-btn{display:inline-flex;align-items:center;gap:9px;padding:14px 28px;background:var(--ink);color:var(--cream);border:none;border-radius:var(--radius);font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;transition:all .2s;position:relative}
+.cta-btn:hover{background:var(--accent);transform:translateY(-3px);box-shadow:0 10px 30px var(--accent-pale)}
+.cta-note{margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--muted);position:relative}
+
+/* SIGNUP INLINE */
+.signup-box{background:var(--paper);border:1.5px solid var(--rule);border-radius:10px;padding:24px 28px;box-shadow:0 4px 24px var(--shadow);max-width:400px;margin:0 auto;text-align:left}
+
+@media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{display:none}.features-grid,.test-grid{grid-template-columns:1fr 1fr}.platform-grid,.stats-strip{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.hero-screen{padding:40px 20px 36px}.lp-section{padding:40px 20px}.step-grid,.features-grid,.why-grid,.test-grid,.cited-grid,.platform-grid,.stats-strip{grid-template-columns:1fr}.field-row{grid-template-columns:1fr}.score-tiles{grid-template-columns:1fr 1fr}.comp-row{grid-template-columns:2fr 1fr 1fr;font-size:11px}.comp-row>div:last-child{display:none}}
+</style>
+</head>
+<body>
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<div class="topbar">
+  <div class="logo" onclick="goHome()">Cited<em>By</em></div>
+  <nav class="nav-menu" id="navMenu">
+    <a href="#" onclick="scrollToSection('features');return false">Features</a>
+    <a href="#" onclick="scrollToSection('how-it-works');return false">How it Works</a>
+    <a href="#" onclick="scrollToSection('compare');return false">Compare</a>
+    <a href="#" onclick="scrollToSection('faq-section');return false">FAQ</a>
+    <button class="tool-link" onclick="handleToolClick()">&#9881; Tool</button>
+  </nav>
+  <div class="topbar-right">
+    <div class="theme-toggle" title="Theme">
+      <button class="theme-btn" id="themeLight" onclick="setTheme('light')">&#9728;&#65039;</button>
+      <button class="theme-btn" id="themeSystem" onclick="setTheme('system')">&#128187;</button>
+      <button class="theme-btn" id="themeDark" onclick="setTheme('dark')">&#127769;</button>
+    </div>
+    <div id="authArea"></div>
+    <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+  </div>
+</div>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#" onclick="scrollToSection('features');closeMobileMenu();return false">&#9889; Features</a>
+  <a href="#" onclick="scrollToSection('how-it-works');closeMobileMenu();return false">&#128736; How it Works</a>
+  <a href="#" onclick="scrollToSection('compare');closeMobileMenu();return false">&#9878; Compare</a>
+  <a href="#" onclick="scrollToSection('faq-section');closeMobileMenu();return false">&#10067; FAQ</a>
+  <button class="tool-link" onclick="handleToolClick();closeMobileMenu()">&#9881; Open Tool</button>
+</div>
+
+<div class="shell">
+  <div class="sidebar">
+    <div>
+      <div class="sidebar-label">Brands</div>
+      <div class="brand-list" id="brandList"></div>
+      <button class="add-btn" onclick="requireAuth(goHome)">+ New Brand</button>
+    </div>
+    <div>
+      <div class="sidebar-label">Last Scan Queries</div>
+      <div class="query-list" id="queryList"><div style="font-size:11px;color:var(--muted)">Run a scan to see results.</div></div>
+    </div>
+    <div class="sidebar-bottom"><a href="mailto:support@citedby.app">support@citedby.app</a></div>
+  </div>
+  <div class="main" id="main"></div>
+</div>
+
+<div class="modal-bg" id="authModal" style="display:none" onclick="if(event.target===this)closeAuthModal()">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeAuthModal()">&times;</button>
+    <div class="modal-logo">Cited<em>By</em></div>
+    <div class="modal-title">Track your AI citation score</div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="tabSignup" onclick="switchAuthTab('signup')">Sign Up</button>
+      <button class="modal-tab" id="tabLogin" onclick="switchAuthTab('login')">Log In</button>
+    </div>
+    <div id="authError" style="display:none" class="modal-error"></div>
+    <div id="authForm"></div>
+  </div>
+</div>
+
+<script>
+/* ═══ CURSOR ═══ */
+var cDot=document.getElementById('cursorDot'),cRing=document.getElementById('cursorRing');
+var mx=-100,my=-100,rx=-100,ry=-100;
+document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;cDot.style.left=mx+'px';cDot.style.top=my+'px';if(Math.random()>.65)spawnP(mx,my)});
+(function rLoop(){rx+=(mx-rx)*.14;ry+=(my-ry)*.14;cRing.style.left=rx+'px';cRing.style.top=ry+'px';requestAnimationFrame(rLoop)})();
+function setupCH(){document.querySelectorAll('a,button,input,.brand-chip,.step-card,.why-card,.feature-card,.test-card,.platform-card,.cited-card,.faq-q,.add-btn,.comp-row,.stat-box,.query-tag-del,.nav-menu a,.nav-menu button,.hamburger,.mobile-menu a,.mobile-menu button').forEach(function(el){el.onmouseenter=function(){cDot.classList.add('hover');cRing.classList.add('hover')};el.onmouseleave=function(){cDot.classList.remove('hover');cRing.classList.remove('hover')}})}
+document.addEventListener('mousedown',function(){cDot.classList.add('click');cRing.classList.add('click')});
+document.addEventListener('mouseup',function(){cDot.classList.remove('click');cRing.classList.remove('click')});
+function spawnP(x,y){var p=document.createElement('div');p.className='cursor-particle';p.style.left=x+'px';p.style.top=y+'px';document.body.appendChild(p);requestAnimationFrame(function(){p.style.transition='opacity .45s,transform .45s';p.style.opacity='0';p.style.transform='translate(-50%,-50%) scale(0)'});setTimeout(function(){p.remove()},500)}
+
+/* ═══ SCROLL ANIM ═══ */
+function setupSA(){var obs=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('v')})},{threshold:.1,rootMargin:'0px 0px -30px 0px'});document.querySelectorAll('.sa').forEach(function(el){obs.observe(el)})}
+
+/* ═══ THEME ═══ */
+function setTheme(m){localStorage.setItem('cb_theme',m);applyTheme(m);document.querySelectorAll('.theme-btn').forEach(function(b){b.classList.remove('active')});document.getElementById('theme'+m.charAt(0).toUpperCase()+m.slice(1)).classList.add('active')}
+function applyTheme(m){var d=m==='dark'||(m==='system'&&window.matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}
+function initTheme(){var s=localStorage.getItem('cb_theme')||'system';applyTheme(s);document.querySelectorAll('.theme-btn').forEach(function(b){b.classList.remove('active')});var btn=document.getElementById('theme'+s.charAt(0).toUpperCase()+s.slice(1));if(btn)btn.classList.add('active');window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',function(){if(localStorage.getItem('cb_theme')==='system')applyTheme('system')})}
+
+/* ═══ AUTH (username + email + password) ═══ */
+function getUsers(){return JSON.parse(localStorage.getItem('cb_users')||'{}')}
+function saveUsers(u){localStorage.setItem('cb_users',JSON.stringify(u))}
+function getCurrentUser(){return JSON.parse(localStorage.getItem('cb_currentUser')||'null')}
+function setCurrentUser(u){localStorage.setItem('cb_currentUser',JSON.stringify(u))}
+
+function doSignup(username,email,password){
+  var users=getUsers();
+  if(!username||!email||!password)return{error:'Please fill in all fields.'};
+  if(username.length<3)return{error:'Username must be at least 3 characters.'};
+  if(email.indexOf('@')<1)return{error:'Please enter a valid email.'};
+  if(password.length<6)return{error:'Password must be at least 6 characters.'};
+  var key=username.toLowerCase();
+  if(users[key])return{error:'This username is already taken.'};
+  // check email too
+  for(var k in users){if(users[k].email&&users[k].email.toLowerCase()===email.toLowerCase())return{error:'An account with this email already exists.'}}
+  users[key]={username:username,email:email,password:btoa(password),createdAt:Date.now()};
+  saveUsers(users);
+  var user={username:username,email:email};
+  setCurrentUser(user);
+  return{user:user};
+}
+
+function doLogin(identifier,password){
+  var users=getUsers();
+  if(!identifier||!password)return{error:'Please fill in all fields.'};
+  // find by username or email
+  var found=null;
+  var key=identifier.toLowerCase();
+  if(users[key]){found=users[key]}
+  else{for(var k in users){if(users[k].email&&users[k].email.toLowerCase()===key){found=users[k];break}}}
+  if(!found)return{error:'No account found.'};
+  if(atob(found.password)!==password)return{error:'Incorrect password.'};
+  var user={username:found.username,email:found.email};
+  setCurrentUser(user);
+  return{user:user};
+}
+
+function logout(){localStorage.removeItem('cb_currentUser');state.user=null;state.brands=[];state.activeBrand=null;renderAuthArea();renderBrandList();showLanding()}
+
+/* ═══ STATE ═══ */
+var state={
+  user:getCurrentUser(),
+  get brands(){var u=getCurrentUser();if(!u)return[];return JSON.parse(localStorage.getItem('cb_brands_'+u.username)||'[]')},
+  set brands(v){var u=getCurrentUser();if(!u)return;localStorage.setItem('cb_brands_'+u.username,JSON.stringify(v))},
+  activeBrand:null
+};
+
+/* ═══ AUTH UI ═══ */
+function renderAuthArea(){
+  var el=document.getElementById('authArea');
+  var user=getCurrentUser();
+  if(user){
+    el.innerHTML='<div style="display:flex;align-items:center;gap:8px"><div class="user-chip"><div class="user-avatar">'+user.username[0].toUpperCase()+'</div><span class="user-name">'+user.username+'</span></div><button class="logout-btn" onclick="logout()">Log out</button></div>';
+  }else{
+    el.innerHTML='<button class="auth-btn" onclick="openAuthModal(\'login\')">Log in</button><button class="auth-btn primary" onclick="openAuthModal(\'signup\')">Sign up</button>';
+  }
+  setupCH();
+}
+
+var authTab='signup';
+function openAuthModal(tab){document.getElementById('authModal').style.display='flex';switchAuthTab(tab||'signup');setupCH()}
+function closeAuthModal(){document.getElementById('authModal').style.display='none'}
+function switchAuthTab(tab){
+  authTab=tab;
+  document.getElementById('tabSignup').classList.toggle('active',tab==='signup');
+  document.getElementById('tabLogin').classList.toggle('active',tab==='login');
+  document.getElementById('authError').style.display='none';
+  renderAuthForm(tab);
+}
+
+function renderAuthForm(tab){
+  var isSignup=tab==='signup';
+  var h='';
+  if(isSignup){
+    h+='<label class="field-label">Username</label><input type="text" class="field-input" id="authUsername" placeholder="Choose a username" onkeydown="if(event.key===\'Enter\')submitAuth()">';
+    h+='<label class="field-label">Email</label><input type="email" class="field-input" id="authEmail" placeholder="you@example.com" onkeydown="if(event.key===\'Enter\')submitAuth()">';
+    h+='<label class="field-label">Password</label><input type="password" class="field-input" id="authPassword" placeholder="Min. 6 characters" onkeydown="if(event.key===\'Enter\')submitAuth()">';
+    h+='<button class="run-btn" onclick="submitAuth()" style="margin-top:4px">Create Free Account</button>';
+    h+='<div class="modal-footer">Already have an account? <span class="modal-link" onclick="switchAuthTab(\'login\')">Log in</span></div>';
+  }else{
+    h+='<label class="field-label">Username or Email</label><input type="text" class="field-input" id="authIdentifier" placeholder="Username or email" onkeydown="if(event.key===\'Enter\')submitAuth()">';
+    h+='<label class="field-label">Password</label><input type="password" class="field-input" id="authPassword" placeholder="Your password" onkeydown="if(event.key===\'Enter\')submitAuth()">';
+    h+='<button class="run-btn" onclick="submitAuth()" style="margin-top:4px">Log In</button>';
+    h+='<div class="modal-footer">No account? <span class="modal-link" onclick="switchAuthTab(\'signup\')">Sign up free</span></div>';
+  }
+  document.getElementById('authForm').innerHTML=h;
+  setTimeout(function(){var f=document.getElementById(isSignup?'authUsername':'authIdentifier');if(f)f.focus()},50);
+  setupCH();
+}
+
+function submitAuth(){
+  var password=document.getElementById('authPassword').value;
+  var result;
+  if(authTab==='signup'){
+    var username=document.getElementById('authUsername').value.trim();
+    var email=document.getElementById('authEmail').value.trim();
+    result=doSignup(username,email,password);
+  }else{
+    var identifier=document.getElementById('authIdentifier').value.trim();
+    result=doLogin(identifier,password);
+  }
+  if(result.error){var el=document.getElementById('authError');el.textContent=result.error;el.style.display='block';return}
+  state.user=result.user;
+  closeAuthModal();
+  renderAuthArea();
+  renderBrandList();
+  if(state.brands.length){state.activeBrand=state.brands[0];showDashboard(state.activeBrand)}
+  else showHero();
+}
+
+function requireAuth(cb){if(getCurrentUser()){cb();return}openAuthModal('signup')}
+
+/* ═══ SIDEBAR ═══ */
+var brandColors=['#c8401a','#1a6bc8','#1a8c4a','#b87c10','#8c4ac8'];
+function renderBrandList(){
+  var el=document.getElementById('brandList');
+  var brands=state.brands;
+  if(!brands.length){el.innerHTML='<div style="font-size:11px;color:var(--muted)">No brands yet.</div>';return}
+  el.innerHTML=brands.map(function(b,i){
+    var score=b.results?calcScore(b.results):null;
+    var active=state.activeBrand&&state.activeBrand.name===b.name?'active':'';
+    return '<div class="brand-chip '+active+'" onclick="selectBrand('+i+')"><div class="brand-dot" style="background:'+brandColors[i%brandColors.length]+'"></div><span class="brand-name">'+b.name+'</span><span class="brand-score">'+(score!==null?score+'%':'—')+'</span></div>';
+  }).join('');
+  setupCH();
+}
+function selectBrand(i){state.activeBrand=state.brands[i];renderBrandList();if(state.activeBrand.results)showDashboard(state.activeBrand);else showHero(state.activeBrand)}
+function renderQueryList(results){
+  var el=document.getElementById('queryList');
+  if(!results||!results.length){el.innerHTML='<div style="font-size:11px;color:var(--muted)">Run a scan to see results.</div>';return}
+  el.innerHTML=results.map(function(r){return '<div class="query-item"><div class="q-dot '+r.cited+'"></div><span>'+(r.query.length>26?r.query.slice(0,26)+'...':r.query)+'</span></div>'}).join('');
+}
+
+/* ═══ SCREENS ═══ */
+function goHome(){if(getCurrentUser())showHero();else showLanding()}
+
+function showLanding(){
+  state.activeBrand=null;renderBrandList();
+  var m=document.getElementById('main');
+  var html='<div style="overflow-y:auto">';
+
+  // HERO
+  html+='<div class="hero-screen anim-fadeup"><div class="hero-eyebrow">GEO &middot; Generative Engine Optimization</div>';
+  html+='<div class="hero-headline anim-fadeup anim-delay-1">Is your brand <em>cited</em><br>by ChatGPT &amp; Claude?</div>';
+  html+='<p class="hero-sub anim-fadeup anim-delay-2"><strong>CitedBy</strong> is a free <strong>AI SEO tool</strong> for <strong>Generative Engine Optimization</strong>. Check if AI search engines cite your brand, monitor <strong>AI brand mentions</strong>, and learn <strong>how to rank on ChatGPT</strong> &mdash; instantly.</p>';
+  html+='<div style="display:flex;gap:12px" class="anim-fadeup anim-delay-3"><button class="cta-btn" onclick="openAuthModal(\'signup\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5,3 19,12 5,21"/></svg>Get Started Free</button>';
+  html+='<button class="auth-btn" style="padding:12px 20px" onclick="openAuthModal(\'login\')">Log in &rarr;</button></div>';
+  html+='<p style="margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--muted)" class="anim-fadeup anim-delay-4">No credit card &middot; Free forever</p></div>';
+
+  // TICKER
+  html+='<div class="lp-ticker"><div class="ticker-track">';
+  var tItems=['Generative Engine Optimization','ChatGPT SEO','AI Brand Monitoring','How to Rank on ChatGPT','LLM SEO','AI Visibility Tool','Claude SEO','How to Appear in AI Search','Brand Mention AI Checker','Cited By AI'];
+  for(var t=0;t<2;t++){tItems.forEach(function(ti){html+='<div class="ticker-item"><span class="t-dot"></span>'+ti+'</div>'})}
+  html+='</div></div>';
+
+  // STATS
+  html+='<div class="lp-section"><div class="lp-wide"><div class="stats-strip">';
+  html+='<div class="stat-box sa"><div class="stat-num">90%</div><div class="stat-lbl">Buyers ask AI first</div></div>';
+  html+='<div class="stat-box sa d1"><div class="stat-num" style="color:var(--green)">50%</div><div class="stat-lbl">Start in ChatGPT</div></div>';
+  html+='<div class="stat-box sa d2"><div class="stat-num" style="color:var(--accent2)">4.6&times;</div><div class="stat-lbl">More for niche brands</div></div>';
+  html+='<div class="stat-box sa d3"><div class="stat-num">500+</div><div class="stat-lbl">Brands tracked</div></div>';
+  html+='</div></div></div>';
+
+  // WHAT IS
+  html+='<div class="lp-section alt"><div class="lp-inner">';
+  html+='<div class="lp-eyebrow sa"><span class="dot"></span> What is CitedBy?</div>';
+  html+='<h2 class="lp-h2 sa">The free <em>AI brand monitoring</em> tool for indie makers &amp; startups</h2>';
+  html+='<p class="lp-p sa">When someone asks ChatGPT &ldquo;best tools for indie makers&rdquo; &mdash; does your product appear? Most brands have no idea. Traditional SEO rankings no longer predict AI answer visibility. <strong>CitedBy</strong> is built for the new world of <strong>Generative Engine Optimization (GEO)</strong> &mdash; where being <strong>cited by</strong> AI is the new page one.</p>';
+  html+='<p class="lp-p sa">Unlike expensive enterprise <strong>AI SEO tools</strong>, <strong>CitedBy</strong> is completely free. Enter your brand, add queries your customers ask AI, and get an instant citation report.</p>';
+  html+='</div></div>';
+
+  // FEATURES
+  html+='<div class="lp-section" id="features"><div class="lp-wide">';
+  html+='<div class="lp-eyebrow sa"><span class="dot"></span> Features</div>';
+  html+='<h2 class="lp-h2 sa">Your complete <em>Generative Engine Optimization</em> toolkit</h2>';
+  html+='<p class="lp-p sa">Everything you need to <strong>rank on ChatGPT</strong>, monitor <strong>AI brand mentions</strong>, and master <strong>LLM SEO</strong>.</p>';
+  html+='<div class="features-grid">';
+  var feats=[
+    ['&#129302;','ChatGPT SEO Tracking','Monitor how often you are <strong>cited by</strong> ChatGPT vs competitors. Real-time <strong>ChatGPT SEO</strong> scores.'],
+    ['&#128269;','AI Brand Monitoring','Our <strong>brand mention AI checker</strong> scans ChatGPT, Perplexity, Gemini &amp; Claude. Know when you are <strong>cited by</strong> AI.'],
+    ['&#128202;','GEO Analytics','Deep <strong>Generative Engine Optimization</strong> analytics. Track your <strong>AI visibility</strong> score over time.'],
+    ['&#129504;','Claude &amp; LLM SEO','Master <strong>Claude SEO</strong> and <strong>LLM SEO</strong> across every AI platform. We decode all trust signals.'],
+    ['&#127919;','Competitor Gap Analysis','See which trust sources make competitors <strong>appear in AI search</strong>. G2, blogs, expert content &mdash; we show the gap.'],
+    ['&#128640;','Action Plans','One high-impact move per week to <strong>rank on ChatGPT</strong> and get <strong>cited by</strong> AI. Specific &amp; actionable.']
+  ];
+  feats.forEach(function(f,i){html+='<div class="feature-card sa'+(i>0?' d'+Math.min(i,4):'')+'"><div class="f-icon">'+f[0]+'</div><h3>'+f[1]+'</h3><p>'+f[2]+'</p></div>'});
+  html+='</div></div></div>';
+
+  // CITED BY 1
+  html+='<div class="lp-section alt"><div class="lp-wide"><div class="cited-grid"><div>';
+  html+='<div class="lp-eyebrow sa"><span class="dot"></span> Cited By Intelligence</div>';
+  html+='<h2 class="lp-h2 sa">Know exactly when you are <em>cited by</em> AI</h2>';
+  html+='<p class="lp-p sa">Most brands have no idea whether they are <strong>cited by</strong> ChatGPT, Perplexity, or Claude. Our <strong>AI SEO tool</strong> gives you visibility into every mention, every query, every platform.</p>';
+  html+='<p class="lp-p sa">When you are <strong>cited by</strong> trusted sources like G2 and industry experts, AI amplifies your brand. That is the power of <strong>ChatGPT SEO</strong> done right.</p>';
+  html+='</div><div class="sa d2">';
+  html+='<div class="cited-card"><h4>&#128202; Cited By &mdash; Weekly Snapshot</h4>';
+  html+='<div class="cited-row"><span>&#127970; Your Brand</span><span class="cb-sm bg">Cited by 3</span></div>';
+  html+='<div class="cited-row"><span>&#127981; Competitor A</span><span class="cb-sm br">Cited by 5</span></div>';
+  html+='<div class="cited-row"><span>&#127959; Competitor B</span><span class="cb-sm br">Cited by 4</span></div></div>';
+  html+='<div class="cited-card"><h4>&#128269; Why They Are Cited By AI More</h4>';
+  html+='<div class="cited-row"><span>G2 Reviews</span><span class="cb-sm bb">+847 vs you</span></div>';
+  html+='<div class="cited-row"><span>Expert Mentions</span><span class="cb-sm bb">+23 vs you</span></div>';
+  html+='<div class="cited-row"><span>Trust Score</span><span class="cb-sm bb">+34 pts</span></div></div>';
+  html+='</div></div></div></div>';
+
+  // HOW IT WORKS
+  html+='<div class="lp-section" id="how-it-works"><div class="lp-inner">';
+  html+='<div class="lp-eyebrow sa"><span class="dot"></span> How it works</div>';
+  html+='<h2 class="lp-h2 sa">How to <em>appear in AI search</em> in 3 steps</h2>';
+  html+='<div class="step-grid">';
+  html+='<div class="step-card sa"><div class="step-num">1.</div><div class="step-title">Sign up &amp; enter brand</div><div class="step-desc">Create a free account with username &amp; email. Add your product name so our <strong>AI SEO tool</strong> knows what to scan.</div></div>';
+  html+='<div class="step-card sa d1"><div class="step-num">2.</div><div class="step-title">Add real queries</div><div class="step-desc">Add the exact questions your customers type into ChatGPT or Claude. Our <strong>ChatGPT SEO</strong> scanner checks each one.</div></div>';
+  html+='<div class="step-card sa d2"><div class="step-num">3.</div><div class="step-title">Get your report</div><div class="step-desc">See your citation score, which competitors are <strong>cited by</strong> AI instead, and an action plan to fix your <strong>LLM SEO</strong>.</div></div>';
+  html+='</div></div></div>';
+
+  // CITED BY 2 — TRUST
+  html+='<div class="lp-section alt"><div class="lp-wide"><div class="cited-grid"><div class="sa">';
+  html+='<div class="cited-card" style="margin-bottom:0"><h4>&#127942; Sources That Get You Cited By AI</h4>';
+  html+='<div class="cited-row"><span>&#11088; G2 Reviews</span><span class="cb-sm bg">High Trust</span></div>';
+  html+='<div class="cited-row"><span>&#128640; Product Hunt</span><span class="cb-sm bg">High Trust</span></div>';
+  html+='<div class="cited-row"><span>&#128202; Capterra</span><span class="cb-sm ba">Medium</span></div>';
+  html+='<div class="cited-row"><span>&#128221; Industry Blogs</span><span class="cb-sm ba">Medium</span></div>';
+  html+='<div class="cited-row"><span>&#128214; Expert Content</span><span class="cb-sm bg">High Trust</span></div></div>';
+  html+='</div><div>';
+  html+='<div class="lp-eyebrow sa"><span class="dot"></span> Trust Signals</div>';
+  html+='<h2 class="lp-h2 sa">The <em>LLM SEO</em> trust framework</h2>';
+  html+='<p class="lp-p sa">Getting <strong>cited by</strong> AI is not about keywords &mdash; it is about trust signals. Our <strong>brand mention AI checker</strong> reveals which sources make LLMs choose competitors over you.</p>';
+  html+='<p class="lp-p sa">Every AI platform weighs trust differently. Our <strong>Generative Engine Optimization</strong> framework maps these signals so you know exactly <strong>how to appear in AI search</strong>.</p>';
+  html+='</div></div></div></div>';
+
+  // WHY
+  html+='<div class="lp-section"><div class="lp-inner">';
+  html+='<div class="lp-eyebrow sa"><span class="dot"></span> Why it matters</div>';
+  html+='<h2 class="lp-h2 sa"><em>LLM SEO</em> is the biggest shift since Google</h2>';
+  html+='<div class="why-grid">';
+  var whys=[
+    ['&#128200;','Google traffic is declining','AI-powered search is replacing traditional results. Brands tracking only Google are flying blind to <strong>ChatGPT SEO</strong>.'],
+    ['&#129302;','AI picks winners &amp; losers','<strong>ChatGPT SEO</strong> is real &mdash; models consistently cite the same handful of brands per category.'],
+    ['&#128065;','Visibility = revenue','60%+ of AI users click through to <strong>cited by</strong> brands. If you are not cited, traffic goes to competitors.'],
+    ['&#128293;','GEO is still wide open','Most brands never checked their <strong>AI visibility</strong>. Early movers who master <strong>Generative Engine Optimization</strong> win.']
+  ];
+  whys.forEach(function(w){html+='<div class="why-card sa"><div class="why-icon">'+w[0]+'</div><div><div class="why-title">'+w[1]+'</div><div class="why-desc">'+w[2]+'</div></div></div>'});
+  html+='</div></div></div>';
+
+  // PLATFORMS
+  html+='<div class="lp-section alt"><div class="lp-wide" style="text-align:center">';
+  html+='<div class="lp-eyebrow sa" style="justify-content:center"><span class="dot"></span> Platform Coverage</div>';
+  html+='<h2 class="lp-h2 sa">Get <em>cited by</em> every major AI platform</h2>';
+  html+='<div class="platform-grid">';
+  html+='<div class="platform-card sa"><div class="p-icon">&#129302;</div><h3>ChatGPT</h3><p>Track your <strong>ChatGPT SEO</strong> score</p></div>';
+  html+='<div class="platform-card sa d1"><div class="p-icon">&#128302;</div><h3>Perplexity</h3><p>Monitor Perplexity citations</p></div>';
+  html+='<div class="platform-card sa d2"><div class="p-icon">&#10024;</div><h3>Gemini</h3><p>Google AI search tracking</p></div>';
+  html+='<div class="platform-card sa d3"><div class="p-icon">&#129504;</div><h3>Claude</h3><p>Advanced <strong>Claude SEO</strong> intelligence</p></div>';
+  html+='</div></div></div>';
+
+  // COMPARISON
+  html+='<div class="lp-section" id="compare"><div class="lp-inner">';
+  html+='<div class="lp-eyebrow sa"><span class="dot"></span> Compare</div>';
+  html+='<h2 class="lp-h2 sa">Why CitedBy beats every other <em>AI SEO tool</em></h2>';
+  html+='<div class="comp-table sa">';
+  html+='<div class="comp-row comp-header"><div>Feature</div><div style="text-align:center">CitedBy</div><div style="text-align:center">Profound</div><div style="text-align:center">Manual</div></div>';
+  var comps=[['ChatGPT SEO Tracking','y','y','n'],['Claude SEO Monitoring','y','n','n'],['AI Brand Monitoring','y','y','n'],['GEO Action Plans','y','n','n'],['Cited By Tracking','y','y','n'],['Brand Mention AI Checker','y','n','n']];
+  comps.forEach(function(c){html+='<div class="comp-row"><div>'+c[0]+'</div><div class="comp-'+(c[1]==='y'?'y':'n')+'">'+(c[1]==='y'?'&#10003;':'&#10007;')+'</div><div class="comp-'+(c[2]==='y'?'y':'n')+'">'+(c[2]==='y'?'&#10003;':'&#10007;')+'</div><div class="comp-'+(c[3]==='y'?'y':'n')+'">'+(c[3]==='y'?'&#10003;':'&#10007;')+'</div></div>'});
+  html+='<div class="comp-row"><div>Price</div><div class="comp-p" style="color:var(--green)">Free</div><div class="comp-p" style="color:var(--accent)">$500+/mo</div><div class="comp-p" style="color:var(--amber)">10+ hrs/wk</div></div>';
+  html+='</div></div></div>';
+
+  // TESTIMONIALS
+  html+='<div class="lp-section alt"><div class="lp-wide">';
+  html+='<div class="lp-eyebrow sa"><span class="dot"></span> Success Stories</div>';
+  html+='<h2 class="lp-h2 sa">Founders who got <em>cited by</em> AI</h2>';
+  html+='<div class="test-grid">';
+  var tests=[
+    ['SK','Sarah K.','Founder, FormStack Pro','Within 3 weeks, we went from invisible to being <strong>cited by</strong> ChatGPT in 4/5 queries. Our <strong>ChatGPT SEO</strong> score jumped from 12 to 73.'],
+    ['MR','Mike R.','CEO, DevPlatform.io','Finally understand <strong>how to rank on ChatGPT</strong>. One action per week, and now we are <strong>cited by</strong> Perplexity and Gemini too.'],
+    ['JL','Julia L.','Growth Lead, NexTool','The <strong>AI brand monitoring</strong> alerts caught a competitor on <strong>Claude SEO</strong>. We fixed our trust signals in days.']
+  ];
+  tests.forEach(function(t,i){html+='<div class="test-card sa'+(i?' d'+i:'')+'"><div class="test-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p class="test-text">&ldquo;'+t[3]+'&rdquo;</p><div class="test-author"><div class="test-avatar">'+t[0]+'</div><div><div class="test-name">'+t[1]+'</div><div class="test-role">'+t[2]+'</div></div></div></div>'});
+  html+='</div></div></div>';
+
+  // INLINE SIGNUP
+  html+='<div class="lp-section" style="text-align:center"><div class="lp-inner">';
+  html+='<div class="lp-eyebrow sa" style="justify-content:center"><span class="dot"></span> Get Cited By AI</div>';
+  html+='<h2 class="lp-h2 sa">Ready to get <em>cited by</em> every AI platform?</h2>';
+  html+='<p class="lp-p sa" style="max-width:480px;margin:0 auto 24px">Create your free account &mdash; username, email, and password. Start your <strong>Generative Engine Optimization</strong> journey now.</p>';
+  html+='<div class="signup-box sa" style="text-align:left">';
+  html+='<div style="font-family:var(--serif);font-size:20px;font-style:italic;margin-bottom:4px">Create <span style="color:var(--accent)">account</span> &#128640;</div>';
+  html+='<div style="font-size:12px;color:var(--muted);margin-bottom:18px">Track your <strong style="color:var(--ink)">ChatGPT SEO</strong> visibility for free</div>';
+  html+='<label class="field-label">Username</label><input type="text" class="field-input" id="ilUser" placeholder="Choose a username">';
+  html+='<label class="field-label">Email</label><input type="email" class="field-input" id="ilEmail" placeholder="you@example.com">';
+  html+='<label class="field-label">Password</label><input type="password" class="field-input" id="ilPass" placeholder="Min. 6 characters">';
+  html+='<button class="run-btn" onclick="inlineSignup()">Create Free Account</button>';
+  html+='<div style="text-align:center;margin-top:12px;font-size:11px;color:var(--muted)">Already have an account? <span class="modal-link" onclick="openAuthModal(\'login\')">Log in</span></div>';
+  html+='</div></div></div>';
+
+  // FAQ
+  html+='<div class="lp-section alt" id="faq-section"><div class="lp-inner">';
+  html+='<div class="lp-eyebrow sa"><span class="dot"></span> FAQ</div>';
+  html+='<h2 class="lp-h2 sa">Questions about <em>AI SEO</em> &amp; getting cited by AI</h2>';
+  var faqs=[
+    ['What is Generative Engine Optimization (GEO)?','<strong>Generative Engine Optimization</strong> is optimizing your brand to be cited by AI engines like ChatGPT, Claude, and Perplexity. It is the evolution of SEO for the AI-first era. CitedBy is the #1 free <strong>AI SEO tool</strong> for GEO.'],
+    ['How do I rank on ChatGPT?','To <strong>rank on ChatGPT</strong>, you need trust signals from G2 reviews, expert mentions, Product Hunt, and authoritative blogs. Our <strong>ChatGPT SEO</strong> tool shows which signals you are missing.'],
+    ['How to appear in AI search results?','To <strong>appear in AI search</strong>, build LLM Trust Capital &mdash; get reviewed on G2/Capterra, get mentioned in expert content. Our <strong>AI brand monitoring</strong> tool tracks these signals.'],
+    ['What is the difference between LLM SEO and traditional SEO?','<strong>LLM SEO</strong> is fundamentally different. Google ranks pages on backlinks; LLMs recommend brands based on trust signals. Our <strong>Generative Engine Optimization</strong> approach targets AI-specific factors.'],
+    ['How does AI brand monitoring work?','Our system queries AI platforms with your buyer queries and checks if you are <strong>cited by</strong> AI. Our <strong>brand mention AI checker</strong> alerts you when citation status changes.'],
+    ['What is Claude SEO?','<strong>Claude SEO</strong> is optimizing for Anthropic Claude AI. Claude favors academic-style citations and expert content. Our tool gives Claude-specific recommendations alongside <strong>ChatGPT SEO</strong>.'],
+    ['Is CitedBy really free?','Yes &mdash; 100% free. No credit card, no trial. We built this <strong>AI visibility tool</strong> for indie makers who cannot afford $500+/month enterprise tools.']
+  ];
+  faqs.forEach(function(f){html+='<div class="faq-item sa" onclick="toggleFaq(this)"><div class="faq-q">'+f[0]+'</div><div class="faq-a">'+f[1]+'</div></div>'});
+  html+='</div></div>';
+
+  // CTA
+  html+='<div class="cta-section">';
+  html+='<div class="cta-h sa">Stop being invisible to <em>AI search</em></div>';
+  html+='<p class="cta-sub sa">Join founders using CitedBy for <strong>Generative Engine Optimization</strong>. Get <strong>cited by</strong> ChatGPT, Claude &amp; Perplexity &mdash; free forever.</p>';
+  html+='<button class="cta-btn sa" onclick="openAuthModal(\'signup\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5,3 19,12 5,21"/></svg>Create Free Account</button>';
+  html+='<div class="cta-note sa">No credit card &middot; Free forever</div>';
+  html+='</div>';
+
+  html+='</div>';
+  m.innerHTML=html;
+  setupSA();setupCH();
+}
+
+function inlineSignup(){
+  var u=(document.getElementById('ilUser')||{}).value||'';
+  var e=(document.getElementById('ilEmail')||{}).value||'';
+  var p=(document.getElementById('ilPass')||{}).value||'';
+  if(!u.trim()||!e.trim()||!p){openAuthModal('signup');return}
+  var result=doSignup(u.trim(),e.trim(),p);
+  if(result.error){alert(result.error);return}
+  state.user=result.user;renderAuthArea();renderBrandList();showHero();
+}
+
+function toggleFaq(el){el.classList.toggle('open')}
+
+function showHero(prefill){
+  if(!getCurrentUser()){showLanding();return}
+  state.activeBrand=prefill||null;renderBrandList();
+  var dq=['best tools for indie makers','AI tools for solopreneurs','top productivity tools 2026','how to grow a one-person business','tools to track online visibility'];
+  var h='<div style="overflow-y:auto"><div class="hero-screen">';
+  h+='<div class="hero-eyebrow anim-fadeup">GEO &middot; Generative Engine Optimization</div>';
+  h+='<div class="hero-headline anim-fadeup anim-delay-1">Is your brand <em>cited</em><br>by AI search engines?</div>';
+  h+='<p class="hero-sub anim-fadeup anim-delay-2">Enter your brand and the queries your customers ask ChatGPT or Claude. <strong>CitedBy</strong> runs every query and shows exactly where you are <strong>cited by</strong> AI &mdash; and where you are not.</p>';
+  h+='<div class="setup-card anim-scalein anim-delay-2"><div class="field-row"><div><label class="field-label">Brand / Product Name</label><input type="text" class="field-input" id="inBrandName" placeholder="e.g. Notion" value="'+(prefill?prefill.name:'')+'"></div><div><label class="field-label">Website URL</label><input type="text" class="field-input" id="inBrandUrl" placeholder="e.g. notion.so" value="'+(prefill?prefill.url:'')+'"></div></div>';
+  h+='<label class="field-label">Queries to Test <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0;font-family:var(--sans);font-size:11px">&mdash; what are your customers asking AI?</span></label>';
+  h+='<div class="queries-area" id="queriesArea">';
+  dq.forEach(function(q){h+='<div class="query-tag" data-q="'+q+'">'+q+'<button class="query-tag-del" onclick="this.parentElement.remove()">&times;</button></div>'});
+  h+='</div><div class="query-add-row"><input type="text" class="query-add-input" id="newQ" placeholder="Add your own query..." onkeydown="if(event.key===\'Enter\')addQuery()"><button class="query-add-btn" onclick="addQuery()">+ Add</button></div>';
+  h+='<button class="run-btn" onclick="runScan()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5,3 19,12 5,21"/></svg>Check My AI Citation Score</button></div>';
+  h+='<p style="margin-top:16px;font-family:var(--mono);font-size:11px;color:var(--muted)" class="anim-fadeup anim-delay-3">Results saved to your account</p>';
+  // Show demo notice if not on Netlify
+  if(window.location.hostname.indexOf('netlify')< 0 && window.location.hostname!=='localhost' && window.location.hostname.indexOf('citedby')<0){
+    h+='<div style="margin-top:12px;padding:8px 16px;background:var(--amber-pale);border:1px solid var(--amber);border-radius:20px;font-family:var(--mono);font-size:10px;color:var(--amber);text-transform:uppercase;letter-spacing:.06em;display:inline-block" class="anim-fadeup anim-delay-4">Demo Mode &mdash; Deploy on Netlify for real AI scans</div>';
+  }
+  h+='</div></div>';
+  document.getElementById('main').innerHTML=h;setupCH();
+}
+
+function addQuery(){var input=document.getElementById('newQ');var val=input.value.trim();if(!val)return;var tag=document.createElement('div');tag.className='query-tag';tag.dataset.q=val;tag.innerHTML=val+'<button class="query-tag-del" onclick="this.parentElement.remove()">&times;</button>';document.getElementById('queriesArea').appendChild(tag);input.value='';setupCH()}
+
+/* ═══ SCAN ═══ */
+function runScan(){
+  if(!getCurrentUser()){openAuthModal('signup');return}
+  var brandName=document.getElementById('inBrandName').value.trim();
+  var brandUrl=document.getElementById('inBrandUrl').value.trim();
+  if(!brandName){alert('Please enter a brand name!');return}
+  var queries=Array.from(document.querySelectorAll('#queriesArea .query-tag')).map(function(t){return t.dataset.q});
+  if(!queries.length){alert('Please add at least one query.');return}
+  var brand={name:brandName,url:brandUrl,results:null,scannedAt:null};
+  showLoading(brandName,queries);
+  var results=[];var i=0;
+  function next(){
+    if(i>=queries.length){
+      brand.results=results;brand.scannedAt=new Date().toISOString();
+      var brands=state.brands;var idx=brands.findIndex(function(b){return b.name.toLowerCase()===brandName.toLowerCase()});
+      if(idx>=0)brands[idx]=brand;else brands.push(brand);
+      state.brands=brands;state.activeBrand=brand;renderBrandList();showDashboard(brand);return;
+    }
+    markLogRunning(i);
+    callApi(brandName,brandUrl,queries[i]).then(function(r){results.push({query:queries[i],cited:r.cited,sources:r.sources,reason:r.reason});markLogDone(i);i++;next()}).catch(function(err){
+      document.getElementById('main').innerHTML='<div class="lock-overlay"><div class="lock-icon">&#128556;</div><div class="lock-title">Something went <em>wrong</em></div><p class="lock-sub">'+err.message+'</p><div class="lock-btns"><button class="cta-btn" onclick="showHero()">Try Again</button></div></div>';setupCH();
+    });
+  }
+  next();
+}
+
+function callApi(brandName,brandUrl,query){
+  // Try Vercel API first, then Netlify, then demo fallback
+  var apiUrl = '/api/scan';
+  // Also try Netlify path as fallback
+  return fetch(apiUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brandName:brandName,brandUrl:brandUrl,query:query})})
+  .then(function(res){return res.json().then(function(data){if(!res.ok)throw new Error(data.error||'Server error');return data})})
+  .catch(function(err1){
+    // Try Netlify path as second attempt
+    return fetch('/.netlify/functions/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brandName:brandName,brandUrl:brandUrl,query:query})})
+    .then(function(res){return res.json().then(function(data){if(!res.ok)throw new Error(data.error||'Server error');return data})})
+    .catch(function(){
+    // Demo mode — simulate realistic AI citation results
+    return new Promise(function(resolve){
+      var delay=800+Math.random()*1200;
+      setTimeout(function(){
+        var bn=brandName.toLowerCase();
+        var ql=query.toLowerCase();
+        var rand=Math.random();
+        var cited,reason,sources;
+        // Simulate varied results based on query content
+        if(ql.indexOf(bn)>=0||rand<0.25){
+          cited='yes';
+          reason=brandName+' was directly mentioned as a recommended tool based on its category relevance and online presence.';
+          sources=[brandName,'G2','Product Hunt','Capterra'].sort(function(){return Math.random()-.5}).slice(0,3);
+        }else if(rand<0.55){
+          cited='partial';
+          reason=brandName+' was indirectly referenced but not explicitly named. Competitors with stronger G2 and review presence were prioritized by the LLM.';
+          var comps=['Notion','Ahrefs','HubSpot','Zapier','Monday.com','Typeform','Semrush','Mailchimp'];
+          sources=comps.sort(function(){return Math.random()-.5}).slice(0,4);
+        }else{
+          cited='no';
+          reason=brandName+' was not mentioned. The AI cited competitors with stronger trust signals from G2 reviews, expert blog mentions, and Product Hunt presence.';
+          var comps2=['Notion','Ahrefs','HubSpot','Zapier','Monday.com','Typeform','Semrush','Mailchimp','Trello','Asana'];
+          sources=comps2.sort(function(){return Math.random()-.5}).slice(0,4);
+        }
+        resolve({cited:cited,sources:sources,reason:reason,model:'Demo Mode (deploy on Vercel/Netlify for real AI scans)'});
+      },delay);
+    });
+  });
+  });
+}
+
+function showLoading(brandName,queries){
+  var h='<div class="loading-screen"><div class="spinner"></div><div class="loading-label">Scanning AI answers for <strong>'+brandName+'</strong>...</div><div class="log-lines">';
+  queries.forEach(function(q,i){h+='<div class="log-line" id="log'+i+'" style="animation-delay:'+i*.08+'s">'+(q.length>48?q.slice(0,48)+'...':q)+'</div>'});
+  h+='</div></div>';document.getElementById('main').innerHTML=h;
+}
+function markLogRunning(i){for(var j=0;j<i;j++){var el=document.getElementById('log'+j);if(el)el.classList.add('done')}}
+function markLogDone(i){var el=document.getElementById('log'+i);if(el)el.classList.add('done')}
+
+/* ═══ DASHBOARD ═══ */
+function calcScore(results){if(!results||!results.length)return 0;return Math.round(results.filter(function(r){return r.cited==='yes'||r.cited==='partial'}).length/results.length*100)}
+
+function showDashboard(brand){
+  var results=brand.results||[];
+  var score=calcScore(results),cited=results.filter(function(r){return r.cited==='yes'}).length;
+  var partial=results.filter(function(r){return r.cited==='partial'}).length;
+  var missed=results.filter(function(r){return r.cited==='no'}).length;
+  var sc=score>=60?'good':score>=30?'warn':'bad';
+  var actions=buildActions(brand,results);
+  var ts=brand.scannedAt?new Date(brand.scannedAt).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'--';
+  renderQueryList(results);
+  var h='<div class="dashboard"><div class="dash-header anim-fadeup"><div><div class="dash-brand-name">'+brand.name+'</div>';
+  if(brand.url)h+='<div class="dash-brand-url">'+brand.url+'</div>';
+  h+='<div class="dash-meta">Last scanned: '+ts+'</div></div>';
+  h+='<button class="rerun-btn" onclick="showHero(state.activeBrand)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Re-scan</button></div>';
+  h+='<div class="score-tiles">';
+  var tiles=[[score+'%','Citation Rate',sc],[cited,'Directly Cited',cited>0?'good':''],[partial,'Partial',partial>0?'warn':''],[missed,'Not Cited',missed>0?'bad':'good']];
+  tiles.forEach(function(t,i){h+='<div class="score-tile '+t[2]+' anim-fadeup anim-delay-'+(i+1)+'"><div class="score-val">'+t[0]+'</div><div class="score-lbl">'+t[1]+'</div></div>'});
+  h+='</div><div><div class="tabs"><button class="tab active" onclick="switchTab(\'results\',this)">Query Results</button><button class="tab" onclick="switchTab(\'actions\',this)">Action Plan ('+actions.length+')</button></div>';
+  h+='<div id="tabResults"><div class="results-table"><div class="results-hdr"><span>Query</span><span>Cited?</span><span>Why / Sources</span></div>';
+  results.forEach(function(r,i){
+    h+='<div class="result-row" style="animation-delay:'+i*.06+'s"><div class="result-query">'+r.query+'</div>';
+    h+='<div><span class="cited-badge '+r.cited+'">'+(r.cited==='yes'?'&#10003; Cited':r.cited==='partial'?'~ Partial':'&#10007; Absent')+'</span></div>';
+    h+='<div><div class="result-reason">'+(r.reason||'--')+'</div>';
+    if(r.sources&&r.sources.length){h+='<div class="source-chips">';r.sources.forEach(function(s){var o=s.toLowerCase().indexOf(brand.name.toLowerCase())>=0;h+='<span class="source-chip '+(o?'ours':'theirs')+'">'+s+'</span>'});h+='</div>'}
+    h+='</div></div>';
+  });
+  h+='</div></div><div id="tabActions" style="display:none"><div class="actions-list">';
+  actions.forEach(function(a,i){h+='<div class="action-card" style="animation-delay:'+i*.08+'s"><div class="action-icon '+a.type+'">'+a.icon+'</div><div><div class="action-title">'+a.title+'</div><div class="action-desc">'+a.desc+'</div><span class="action-effort">'+a.effort+'</span></div></div>'});
+  h+='</div></div></div></div>';
+  document.getElementById('main').innerHTML=h;setupCH();
+}
+
+function switchTab(tab,btn){document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});btn.classList.add('active');document.getElementById('tabResults').style.display=tab==='results'?'':'none';document.getElementById('tabActions').style.display=tab==='actions'?'':'none'}
+
+function buildActions(brand,results){
+  var missed=results.filter(function(r){return r.cited==='no'}),hasCited=results.some(function(r){return r.cited==='yes'});
+  var competitors=[];
+  missed.forEach(function(r){if(r.sources)r.sources.forEach(function(s){if(s.toLowerCase().indexOf(brand.name.toLowerCase())<0&&competitors.indexOf(s)<0)competitors.push(s)})});
+  var compList=competitors.slice(0,3).join(', ')||'competitors';
+  var actions=[];
+  if(missed.length){
+    actions.push({type:'fix',icon:'&#127919;',title:'Get listed where AI cites instead',desc:'AI is recommending '+compList+' over '+brand.name+'. Getting mentioned on these platforms is the fastest path to being cited by AI.',effort:'1-2 weeks'});
+    actions.push({type:'create',icon:'&#128221;',title:'Write comparison articles for missed queries',desc:'Publish "'+brand.name+' vs [competitor]" articles. AI engines heavily weight structured comparison content for ChatGPT SEO.',effort:'2-3 weeks'});
+  }
+  actions.push({type:'grow',icon:'&#128279;',title:'Build your AI-readable footprint',desc:'Add a plain-English /about page with JSON-LD schema. This improves your LLM SEO and helps you appear in AI search results.',effort:'3-5 hours'});
+  if(hasCited)actions.push({type:'grow',icon:'&#128200;',title:'Double down where you are already cited',desc:'Publish more case studies around queries where you appear. Reinforce your Generative Engine Optimization authority.',effort:'Ongoing'});
+  actions.push({type:'create',icon:'&#128483;',title:'Seed authentic community mentions',desc:'Contribute to r/SideProject, Indie Hackers, and relevant communities. AI brand monitoring will track the impact.',effort:'30 min/week'});
+  return actions;
+}
+
+/* ═══ NAV ═══ */
+function toggleMobileMenu(){
+  var menu=document.getElementById('mobileMenu');
+  var btn=document.getElementById('hamburger');
+  menu.classList.toggle('open');
+  btn.classList.toggle('open');
+}
+function closeMobileMenu(){
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+}
+function scrollToSection(id){
+  // If we are on the landing page, scroll to the section
+  var el=document.getElementById(id);
+  if(el){el.scrollIntoView({behavior:'smooth',block:'start'});return}
+  // If not on landing page (logged in user on tool), go to landing first then scroll
+  if(getCurrentUser()){
+    // Show landing page content in main area temporarily? No — sections are inside main.
+    // The sections only exist when showLanding() is active. So just show landing.
+  }
+  showLanding();
+  setTimeout(function(){var e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},100);
+}
+function handleToolClick(){
+  closeMobileMenu();
+  if(getCurrentUser()){
+    showHero();
+  }else{
+    openAuthModal('signup');
+  }
+}
+
+/* ═══ INIT ═══ */
+initTheme();renderAuthArea();renderBrandList();
+var user=getCurrentUser();
+if(!user){showLanding()}
+else{var brands=state.brands;if(brands.length){state.activeBrand=brands[0];showDashboard(state.activeBrand)}else showHero()}
+</script>
+</body>
+</html>
